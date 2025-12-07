@@ -17,7 +17,6 @@ import java.util.*;
  */
 @RestController
 @RequestMapping("/api")
-@CrossOrigin(origins = "*")
 public class PhotoOrganizerController {
     
     private final MediaScanService scanService;
