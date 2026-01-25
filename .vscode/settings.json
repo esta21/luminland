@@ -1,0 +1,22 @@
+{
+  // 启用自动保存
+  "files.autoSave": "off",
+  "files.autoSaveDelay": 1000,
+  // IntelliJ IDEA 风格的快捷键设置
+  // 注意：需要在扩展中安装 "IntelliJ IDEA Keybindings" 扩展
+  // 或者使用以下设置来模拟 IntelliJ IDEA 的行为
+  // 编辑器设置
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.organizeImports": "explicit"
+  },
+  // 文件相关设置
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+  // Java 相关设置（如果使用 Java 扩展）
+  "java.format.settings.url": "",
+  "java.saveActions.organizeImports": true,
+  "java.compile.nullAnalysis.mode": "automatic",
+  "java.dependency.packagePresentation": "hierarchical",
+  "java.project.explorer.showNonJavaResources": true
+}

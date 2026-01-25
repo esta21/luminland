@@ -2,9 +2,7 @@ package com.devin.luminland.core;
 
 import com.drew.imaging.ImageMetadataReader;
 import com.drew.imaging.ImageProcessingException;
-import com.drew.metadata.Directory;
 import com.drew.metadata.Metadata;
-import com.drew.metadata.Tag;
 import com.drew.metadata.exif.ExifSubIFDDirectory;
 
 import java.io.File;
@@ -36,7 +34,8 @@ public class PhotoMetadataExtractor {
                 }
                 
                 if (date != null) {
-                    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM");
+                    // 按照年-月-日的格式
+                    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
                     return sdf.format(date);
                 }
             }
@@ -57,7 +56,7 @@ public class PhotoMetadataExtractor {
     private static String getDefaultDate(File file) {
         long lastModified = file.lastModified();
         if (lastModified > 0) {
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM");
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
             return sdf.format(new Date(lastModified));
         }
         return null;
