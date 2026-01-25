@@ -91,7 +91,7 @@ public class MediaSyncService {
     }
     
     /**
-     * 同步删除目标文件夹中多余的文件
+     * 同步删除目标文件夹中多余的文件（将文件移至回收站）
      * @param extraFiles 多余文件列表
      * @return 删除结果
      */
@@ -102,17 +102,35 @@ public class MediaSyncService {
             int deletedCount = 0;
             List<String> deletedFiles = new ArrayList<>();
             
+            // 创建回收站文件夹
+            File recycleBin = createRecycleBin();
+            
             for (File file : extraFiles) {
-                if (file.exists() && file.delete()) {
-                    deletedCount++;
-                    deletedFiles.add(file.getName());
+                if (file.exists()) {
+                    // 构建回收站中的文件路径
+                    String originalPath = file.getAbsolutePath();
+                    String relativePath = originalPath.replace(File.separator, "_");
+                    String timestamp = String.valueOf(System.currentTimeMillis());
+                    File recycleFile = new File(recycleBin, timestamp + "_" + relativePath);
+                    
+                    // 确保回收站目录结构存在
+                    if (!recycleFile.getParentFile().exists()) {
+                        recycleFile.getParentFile().mkdirs();
+                    }
+                    
+                    // 将文件移动到回收站
+                    if (file.renameTo(recycleFile)) {
+                        deletedCount++;
+                        deletedFiles.add(file.getName());
+                    }
                 }
             }
             
             result.put("success", true);
             result.put("deletedCount", deletedCount);
             result.put("deletedFiles", deletedFiles);
-            result.put("message", "成功删除 " + deletedCount + " 个多余文件");
+            result.put("message", "成功删除 " + deletedCount + " 个多余文件，文件已移至回收站");
+            result.put("recycleBinPath", recycleBin.getAbsolutePath());
             
         } catch (Exception e) {
             result.put("success", false);
@@ -120,6 +138,22 @@ public class MediaSyncService {
         }
         
         return result;
+    }
+    
+    /**
+     * 创建回收站文件夹
+     * @return 回收站文件夹
+     */
+    private File createRecycleBin() {
+        // 在用户主目录下创建回收站文件夹
+        String userHome = System.getProperty("user.home");
+        File recycleBin = new File(userHome, ".luminland/recycle_bin");
+        
+        if (!recycleBin.exists()) {
+            recycleBin.mkdirs();
+        }
+        
+        return recycleBin;
     }
     
     /**

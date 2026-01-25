@@ -49,6 +49,8 @@ body {
     animation: fadeIn 0.5s;
 }
 
+
+
 @keyframes fadeIn {
     from { opacity: 0; transform: translateY(20px); }
     to { opacity: 1; transform: translateY(0); }
@@ -166,6 +168,21 @@ body {
 .result-item h3 {
     color: #667eea;
     margin-bottom: 10px;
+}
+
+.result-item p {
+    margin-bottom: 10px;
+    line-height: 1.6;
+}
+
+.result-item ul {
+    margin-left: 20px;
+    margin-bottom: 15px;
+}
+
+.result-item li {
+    margin-bottom: 5px;
+    line-height: 1.5;
 }
 
 .stat-grid {

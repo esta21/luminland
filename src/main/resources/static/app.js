@@ -495,7 +495,7 @@ async function syncDelete() {
     
     let confirmMsg = `确定要删除RAW文件夹中多余的 ${extraCount} 个文件吗？\n\n`;
     confirmMsg += `这些文件在JPG文件夹中不存在。\n\n`;
-    confirmMsg += `删除后无法恢复，请谨慎操作！`;
+    confirmMsg += `删除的文件将移至回收站，可在回收站中恢复，请谨慎操作！`;
     
     if (!confirm(confirmMsg)) {
         return;
@@ -518,7 +518,12 @@ async function syncDelete() {
         hideElement('loading');
         
         if (data.success) {
-            showSuccess(`成功删除 ${data.deletedCount} 个多余的RAW文件！`);
+            let successMsg = `成功删除 ${data.deletedCount} 个多余的RAW文件！\n`;
+            successMsg += `删除的文件已移至回收站，可在回收站中查看和恢复。\n\n`;
+            if (data.recycleBinPath) {
+                successMsg += `回收站路径: ${data.recycleBinPath}`;
+            }
+            showSuccess(successMsg);
             // 重新比对
             compareFolders();
         } else {
@@ -587,6 +592,22 @@ function displaySyncResults(data) {
     resultsDiv.innerHTML = html;
 }
 
+// 切换帮助区域显示/隐藏
+function toggleHelp(helpId) {
+    const helpElement = document.getElementById(helpId);
+    const iconElement = document.getElementById(helpId + '-icon');
+    
+    if (helpElement && iconElement) {
+        if (helpElement.style.display === 'block') {
+            helpElement.style.display = 'none';
+            iconElement.textContent = '▶';
+        } else {
+            helpElement.style.display = 'block';
+            iconElement.textContent = '▼';
+        }
+    }
+}
+
 // 初始化
  document.addEventListener('DOMContentLoaded', function() {
     // 工具切换事件
@@ -619,4 +640,10 @@ function displaySyncResults(data) {
             }
         });
     }
+    
+    // 默认折叠操作说明
+    document.getElementById('organize-help').style.display = 'none';
+    document.getElementById('organize-help-icon').textContent = '▶';
+    document.getElementById('sync-help').style.display = 'none';
+    document.getElementById('sync-help-icon').textContent = '▶';
 });
