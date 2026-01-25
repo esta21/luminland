@@ -3,55 +3,150 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>照片处理工具</title>
+    <title>照片工具集</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <h1>📸🎬 照片处理工具</h1>
-            <p class="subtitle">综合性的照片和视频处理工具集 - 扫描、统计、分类整理</p>
+            <h1>📸🎬 照片工具集</h1>
+            <p class="subtitle">综合性的照片和视频处理工具集</p>
         </div>
 
         <div class="main-content">
-            <!-- 输入区域 -->
-            <div class="card">
-                <h2>选择照片和视频目录</h2>
-                <div class="input-group">
-                    <label for="path-input">目录路径：</label>
-                    <input 
-                        type="text" 
-                        id="path-input" 
-                        placeholder="例如: /Users/devin/Pictures" 
-                        value="/Users/devin/Pictures/canon/100EOSR6"
-                    >
-                    <button class="btn btn-secondary" onclick="browseFolder()" title="选择文件夹">
-                        📁 浏览
-                    </button>
-                    <button class="btn btn-secondary" onclick="showHelpDialog()" title="如何获取路径？" style="background: #5a6268;">
-                        ❓ 帮助
-                    </button>
+            <!-- 工具切换标签 -->
+            <div class="tool-tabs">
+                <button class="tab-btn active" data-tool="organize">照片整理工具</button>
+                <button class="tab-btn" data-tool="sync">照片数量同步工具</button>
+            </div>
+
+            <!-- 照片整理工具区域 -->
+            <div id="organize-tool">
+                <!-- 输入区域 -->
+                <div class="card">
+                    <h2>选择照片和视频目录</h2>
+                    <div class="input-group">
+                        <label for="path-input">目录路径：</label>
+                        <input 
+                            type="text" 
+                            id="path-input" 
+                            placeholder="例如: /Users/devin/Pictures" 
+                            value="/Users/devin/Pictures/canon/100EOSR6"
+                        >
+                        <button class="btn btn-secondary" onclick="browseFolder()" title="选择文件夹">
+                            📁 浏览
+                        </button>
+                        <button class="btn btn-secondary" onclick="showHelpDialog()" title="如何获取路径？" style="background: #5a6268;">
+                            ❓ 帮助
+                        </button>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="scanPhotos()">
+                            <span class="icon">🔍</span> 扫描文件
+                        </button>
+                        <button class="btn btn-success" onclick="organizePhotos()" id="organize-btn" disabled>
+                            <span class="icon">📁</span> 开始整理
+                        </button>
+                    </div>
                 </div>
-                <div class="button-group">
-                    <button class="btn btn-primary" onclick="scanPhotos()">
-                        <span class="icon">🔍</span> 扫描文件
-                    </button>
-                    <button class="btn btn-success" onclick="organizePhotos()" id="organize-btn" disabled>
-                        <span class="icon">📁</span> 开始整理
-                    </button>
+
+                <!-- 扫描结果区域 -->
+                <div class="card" id="scan-result-card" style="display: none;">
+                    <h2>扫描结果</h2>
+                    <div id="scan-results"></div>
+                </div>
+
+                <!-- 处理结果区域 -->
+                <div class="card" id="result-card" style="display: none;">
+                    <h2>处理结果</h2>
+                    <div id="results"></div>
                 </div>
             </div>
 
-            <!-- 扫描结果区域 -->
-            <div class="card" id="scan-result-card" style="display: none;">
-                <h2>扫描结果</h2>
-                <div id="scan-results"></div>
-            </div>
+            <!-- 照片数量同步工具区域 -->
+            <div id="sync-tool" style="display: none;">
+                <!-- 同步模式选择 -->
+                <div class="card">
+                    <h2>照片数量同步设置</h2>
+                    
+                    <!-- 模式选择 -->
+                    <div class="sync-mode-selector">
+                        <label>
+                            <input type="radio" name="sync-mode" value="auto" checked> 自动模式（输入根目录）
+                        </label>
+                        <label>
+                            <input type="radio" name="sync-mode" value="manual"> 手动模式（指定文件夹）
+                        </label>
+                    </div>
 
-            <!-- 处理结果区域 -->
-            <div class="card" id="result-card" style="display: none;">
-                <h2>处理结果</h2>
-                <div id="results"></div>
+                    <!-- 自动模式 -->
+                    <div id="auto-mode" class="sync-mode-content">
+                        <div class="input-group">
+                            <label for="sync-root-path">根目录路径：</label>
+                            <input 
+                                type="text" 
+                                id="sync-root-path" 
+                                placeholder="例如: /Users/devin/Pictures/canon/100EOSR6/2026-xx-xx" 
+                                value="/Users/devin/Pictures/canon/100EOSR6/2026-xx-xx"
+                            >
+                        </div>
+                        <div class="input-group">
+                            <label for="jpg-folder-name">JPG文件夹名称：</label>
+                            <input 
+                                type="text" 
+                                id="jpg-folder-name" 
+                                placeholder="例如: JPG" 
+                                value="JPG"
+                            >
+                        </div>
+                        <div class="input-group">
+                            <label for="raw-folder-name">RAW文件夹名称：</label>
+                            <input 
+                                type="text" 
+                                id="raw-folder-name" 
+                                placeholder="例如: CR3" 
+                                value="CR3"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- 手动模式 -->
+                    <div id="manual-mode" class="sync-mode-content" style="display: none;">
+                        <div class="input-group">
+                            <label for="jpg-folder-path">JPG文件夹路径：</label>
+                            <input 
+                                type="text" 
+                                id="jpg-folder-path" 
+                                placeholder="例如: /Users/devin/Pictures/canon/100EOSR6/2026-xx-xx/JPG" 
+                                value="/Users/devin/Pictures/canon/100EOSR6/2026-xx-xx/JPG"
+                            >
+                        </div>
+                        <div class="input-group">
+                            <label for="raw-folder-path">RAW文件夹路径：</label>
+                            <input 
+                                type="text" 
+                                id="raw-folder-path" 
+                                placeholder="例如: /Users/devin/Pictures/canon/100EOSR6/2026-xx-xx/CR3" 
+                                value="/Users/devin/Pictures/canon/100EOSR6/2026-xx-xx/CR3"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="compareFolders()">
+                            <span class="icon">⚖️</span> 比对数量
+                        </button>
+                        <button class="btn btn-danger" onclick="syncDelete()" id="sync-delete-btn" disabled>
+                            <span class="icon">🗑️</span> 删除同步
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 比对结果区域 -->
+                <div class="card" id="sync-result-card" style="display: none;">
+                    <h2>比对结果</h2>
+                    <div id="sync-results"></div>
+                </div>
             </div>
 
             <!-- 加载提示 -->

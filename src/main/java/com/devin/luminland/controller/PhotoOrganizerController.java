@@ -5,6 +5,7 @@ import com.devin.luminland.model.OrganizeResult;
 import com.devin.luminland.model.ScanResult;
 import com.devin.luminland.service.MediaOrganizeService;
 import com.devin.luminland.service.MediaScanService;
+import com.devin.luminland.service.MediaSyncService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,10 +22,12 @@ public class PhotoOrganizerController {
     
     private final MediaScanService scanService;
     private final MediaOrganizeService organizeService;
+    private final MediaSyncService syncService;
     
     public PhotoOrganizerController() {
         this.scanService = new MediaScanService();
         this.organizeService = new MediaOrganizeService();
+        this.syncService = new MediaSyncService();
     }
     
     /**
@@ -162,6 +165,88 @@ public class PhotoOrganizerController {
         map.put("movedFiles", movedFilesList);
         
         return map;
+    }
+    
+    /**
+     * 比对两个文件夹中的照片数量
+     */
+    @PostMapping("/sync/compare")
+    public ResponseEntity<Map<String, Object>> compareFolders(@RequestBody Map<String, String> request) {
+        String sourcePath = request.get("sourcePath");
+        String targetPath = request.get("targetPath");
+        
+        Map<String, Object> response = new HashMap<>();
+        
+        if (sourcePath == null || sourcePath.trim().isEmpty()) {
+            response.put("success", false);
+            response.put("message", "源文件夹路径不能为空");
+            return ResponseEntity.badRequest().body(response);
+        }
+        
+        if (targetPath == null || targetPath.trim().isEmpty()) {
+            response.put("success", false);
+            response.put("message", "目标文件夹路径不能为空");
+            return ResponseEntity.badRequest().body(response);
+        }
+        
+        File sourceDir = new File(sourcePath);
+        File targetDir = new File(targetPath);
+        
+        if (!sourceDir.exists() || !sourceDir.isDirectory()) {
+            response.put("success", false);
+            response.put("message", "源文件夹不存在或不是目录");
+            return ResponseEntity.badRequest().body(response);
+        }
+        
+        if (!targetDir.exists() || !targetDir.isDirectory()) {
+            response.put("success", false);
+            response.put("message", "目标文件夹不存在或不是目录");
+            return ResponseEntity.badRequest().body(response);
+        }
+        
+        try {
+            Map<String, Object> compareResult = syncService.compareFolders(sourceDir, targetDir);
+            return ResponseEntity.ok(compareResult);
+            
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", "比对失败: " + e.getMessage());
+            return ResponseEntity.status(500).body(response);
+        }
+    }
+    
+    /**
+     * 同步删除目标文件夹中多余的文件
+     */
+    @PostMapping("/sync/delete")
+    public ResponseEntity<Map<String, Object>> syncDelete(@RequestBody Map<String, Object> request) {
+        List<Map<String, Object>> extraFilesData = (List<Map<String, Object>>) request.get("extraFiles");
+        
+        Map<String, Object> response = new HashMap<>();
+        
+        if (extraFilesData == null || extraFilesData.isEmpty()) {
+            response.put("success", false);
+            response.put("message", "没有多余文件需要删除");
+            return ResponseEntity.badRequest().body(response);
+        }
+        
+        try {
+            List<File> extraFiles = new ArrayList<>();
+            for (Map<String, Object> fileData : extraFilesData) {
+                String path = (String) fileData.get("path");
+                if (path != null) {
+                    extraFiles.add(new File(path));
+                }
+            }
+            
+            Map<String, Object> deleteResult = syncService.syncDelete(extraFiles);
+            return ResponseEntity.ok(deleteResult);
+            
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", "删除失败: " + e.getMessage());
+            return ResponseEntity.status(500).body(response);
+        }
     }
 }
 

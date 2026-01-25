@@ -363,12 +363,260 @@ function formatFileSize(bytes) {
     }
 }
 
-// 按 Enter 键扫描
-document.addEventListener('DOMContentLoaded', function() {
+// 全局变量存储同步结果
+let syncData = null;
+
+// 工具切换功能
+function switchTool(tool) {
+    // 更新标签样式
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    document.querySelector(`.tab-btn[data-tool="${tool}"]`).classList.add('active');
+
+    // 显示/隐藏相应的工具区域
+    if (tool === 'organize') {
+        document.getElementById('organize-tool').style.display = 'block';
+        document.getElementById('sync-tool').style.display = 'none';
+    } else if (tool === 'sync') {
+        document.getElementById('organize-tool').style.display = 'none';
+        document.getElementById('sync-tool').style.display = 'block';
+    }
+}
+
+// 同步模式切换
+function toggleSyncMode() {
+    const autoMode = document.querySelector('input[name="sync-mode"][value="auto"]').checked;
+    document.getElementById('auto-mode').style.display = autoMode ? 'block' : 'none';
+    document.getElementById('manual-mode').style.display = autoMode ? 'none' : 'block';
+}
+
+// 比对文件夹
+async function compareFolders() {
+    // 获取同步模式
+    const autoMode = document.querySelector('input[name="sync-mode"][value="auto"]').checked;
+    
+    let jpgPath, rawPath;
+    
+    if (autoMode) {
+        // 自动模式
+        const rootPath = document.getElementById('sync-root-path').value.trim();
+        const jpgFolder = document.getElementById('jpg-folder-name').value.trim();
+        const rawFolder = document.getElementById('raw-folder-name').value.trim();
+        
+        if (!rootPath) {
+            showError('请输入根目录路径');
+            return;
+        }
+        
+        if (!jpgFolder) {
+            showError('请输入JPG文件夹名称');
+            return;
+        }
+        
+        if (!rawFolder) {
+            showError('请输入RAW文件夹名称');
+            return;
+        }
+        
+        jpgPath = `${rootPath}/${jpgFolder}`;
+        rawPath = `${rootPath}/${rawFolder}`;
+    } else {
+        // 手动模式
+        jpgPath = document.getElementById('jpg-folder-path').value.trim();
+        rawPath = document.getElementById('raw-folder-path').value.trim();
+        
+        if (!jpgPath) {
+            showError('请输入JPG文件夹路径');
+            return;
+        }
+        
+        if (!rawPath) {
+            showError('请输入RAW文件夹路径');
+            return;
+        }
+    }
+    
+    hideElement('error');
+    hideElement('success');
+    hideElement('sync-result-card');
+    showElement('loading');
+    
+    try {
+        const response = await fetch(API_BASE + '/sync/compare', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ sourcePath: jpgPath, targetPath: rawPath })
+        });
+        
+        const data = await response.json();
+        hideElement('loading');
+        
+        if (data.success) {
+            // 保存完整的同步数据，包括路径信息
+            syncData = {
+                jpgCount: data.sourceCount,
+                rawCount: data.targetCount,
+                commonCount: data.commonCount,
+                extraRawFiles: data.extraFiles.map(file => file.name),
+                extraFiles: data.extraFiles // 保存完整的文件信息，包括路径
+            };
+            showElement('sync-result-card');
+            displaySyncResults(syncData);
+            document.getElementById('sync-delete-btn').disabled = false;
+            showSuccess('文件夹比对完成！');
+        } else {
+            showError(data.message || '比对失败');
+        }
+        
+    } catch (error) {
+        hideElement('loading');
+        showError('连接服务器失败: ' + error.message);
+        console.error(error);
+    }
+}
+
+// 同步删除
+async function syncDelete() {
+    if (!syncData) {
+        showError('请先比对文件夹后再同步删除');
+        return;
+    }
+    
+    // 确认操作
+    const extraCount = syncData.extraRawFiles.length;
+    
+    if (extraCount === 0) {
+        showError('没有多余的RAW文件需要删除');
+        return;
+    }
+    
+    let confirmMsg = `确定要删除RAW文件夹中多余的 ${extraCount} 个文件吗？\n\n`;
+    confirmMsg += `这些文件在JPG文件夹中不存在。\n\n`;
+    confirmMsg += `删除后无法恢复，请谨慎操作！`;
+    
+    if (!confirm(confirmMsg)) {
+        return;
+    }
+    
+    hideElement('error');
+    hideElement('success');
+    showElement('loading');
+    
+    try {
+        const response = await fetch(API_BASE + '/sync/delete', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ extraFiles: syncData.extraFiles })
+        });
+        
+        const data = await response.json();
+        hideElement('loading');
+        
+        if (data.success) {
+            showSuccess(`成功删除 ${data.deletedCount} 个多余的RAW文件！`);
+            // 重新比对
+            compareFolders();
+        } else {
+            showError(data.message || '删除失败');
+        }
+        
+    } catch (error) {
+        hideElement('loading');
+        showError('连接服务器失败: ' + error.message);
+        console.error(error);
+    }
+}
+
+// 显示同步结果
+function displaySyncResults(data) {
+    const resultsDiv = document.getElementById('sync-results');
+    
+    let html = `
+        <div class="result-item">
+            <h3>比对统计</h3>
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <h3>${data.jpgCount}</h3>
+                    <p>JPG文件数</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${data.rawCount}</h3>
+                    <p>RAW文件数</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${data.commonCount}</h3>
+                    <p>共有文件数</p>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // 显示多余的RAW文件
+    if (data.extraRawFiles && data.extraRawFiles.length > 0) {
+        html += `
+            <div class="result-item">
+                <h3>RAW文件夹中多余的文件（${data.extraRawFiles.length} 个）</h3>
+                <div style="max-height: 300px; overflow-y: auto;">
+        `;
+        
+        for (const file of data.extraRawFiles) {
+            html += `
+                <div class="file-item">
+                    <span class="file-name">${file}</span>
+                </div>
+            `;
+        }
+        
+        html += `</div></div>`;
+    } else {
+        html += `
+            <div class="result-item">
+                <h3>比对结果</h3>
+                <p style="text-align: center; color: #28a745; font-weight: 600;">
+                    ✅ JPG和RAW文件夹中的文件数量一致！
+                </p>
+            </div>
+        `;
+    }
+    
+    resultsDiv.innerHTML = html;
+}
+
+// 初始化
+ document.addEventListener('DOMContentLoaded', function() {
+    // 工具切换事件
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const tool = this.getAttribute('data-tool');
+            switchTool(tool);
+        });
+    });
+    
+    // 同步模式切换事件
+    document.querySelectorAll('input[name="sync-mode"]').forEach(radio => {
+        radio.addEventListener('change', toggleSyncMode);
+    });
+    
+    // 为路径输入框添加回车事件
     const pathInput = document.getElementById('path-input');
     pathInput.addEventListener('keypress', function(e) {
         if (e.key === 'Enter') {
             scanPhotos();
         }
     });
+    
+    // 为同步根目录输入框添加回车事件
+    const syncRootPath = document.getElementById('sync-root-path');
+    if (syncRootPath) {
+        syncRootPath.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                compareFolders();
+            }
+        });
+    }
 });
