@@ -9,6 +9,7 @@ import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.TimeZone;
 
 /**
  * 照片元数据提取器
@@ -19,7 +20,7 @@ public class PhotoMetadataExtractor {
     /**
      * 获取照片的拍摄日期
      * @param photoFile 照片文件
-     * @return 拍摄日期字符串 (yyyy-MM格式)，如果无法获取则返回null
+     * @return 拍摄日期字符串 (yyyy-MM-dd格式)，如果无法获取则返回null
      */
     public static String getPhotoDate(File photoFile) {
         try {
@@ -34,8 +35,9 @@ public class PhotoMetadataExtractor {
                 }
                 
                 if (date != null) {
-                    // 按照年-月-日的格式
+                    // 按照年-月-日的格式，使用UTC时区确保一致性
                     SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+                    sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
                     return sdf.format(date);
                 }
             }
@@ -51,12 +53,13 @@ public class PhotoMetadataExtractor {
     /**
      * 获取文件的最后修改时间作为默认日期
      * @param file 文件
-     * @return 日期字符串 (yyyy-MM格式)
+     * @return 日期字符串 (yyyy-MM-dd格式)
      */
     private static String getDefaultDate(File file) {
         long lastModified = file.lastModified();
         if (lastModified > 0) {
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+            sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
             return sdf.format(new Date(lastModified));
         }
         return null;
