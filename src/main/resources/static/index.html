@@ -62,16 +62,16 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <!-- 输入区域 -->
                 <div class="card">
                     <h2>选择照片和视频目录</h2>
                     <div class="input-group">
                         <label for="path-input">目录路径：</label>
-                        <input 
-                            type="text" 
-                            id="path-input" 
-                            placeholder="例如: /Users/devin/Pictures" 
+                        <input
+                            type="text"
+                            id="path-input"
+                            placeholder="例如: /Users/devin/Pictures"
                             value="/Users/devin/Pictures/canon/100EOSR6"
                         >
                         <button class="btn btn-secondary" onclick="browseFolder()" title="选择文件夹">
@@ -125,7 +125,7 @@
                             <ul>
                                 <li>请确保源目录和目标目录路径正确且具有读写权限</li>
                                 <li>比对过程可能需要一定时间，取决于目录大小和文件数量</li>
-                                <li>删除操作会将文件移至回收站，可在操作后查看回收站进行恢复</li>
+                                <li>删除操作为物理删除，文件删除后无法恢复，请务必提前备份</li>
                                 <li>建议在执行删除操作前先进行比对，查看比对结果确认无误后再执行删除操作</li>
                             </ul>
                         </div>
@@ -146,16 +146,16 @@
                                 <li>手动模式允许用户选择性地删除文件</li>
                                 <li>删除操作完成后，会生成详细的删除统计信息</li>
                                 <li>若删除失败，请检查文件权限或是否被其他程序占用</li>
-                                <li>删除的文件可在回收站中查看和恢复</li>
+                                <li>删除操作为物理删除，删除后无法恢复</li>
                             </ul>
                         </div>
                     </div>
                 </div>
-                
+
                 <!-- 同步模式选择 -->
                 <div class="card">
                     <h2>照片数量同步设置</h2>
-                    
+
                     <!-- 模式选择 -->
                     <div class="sync-mode-selector">
                         <label>
@@ -170,28 +170,28 @@
                     <div id="auto-mode" class="sync-mode-content">
                         <div class="input-group">
                             <label for="sync-root-path">根目录路径：</label>
-                            <input 
-                                type="text" 
-                                id="sync-root-path" 
-                                placeholder="例如: /Users/devin/Pictures/canon/100EOSR6/2026-xx-xx" 
+                            <input
+                                type="text"
+                                id="sync-root-path"
+                                placeholder="例如: /Users/devin/Pictures/canon/100EOSR6/2026-xx-xx"
                                 value="/Users/devin/Pictures/canon/100EOSR6/2026-xx-xx"
                             >
                         </div>
                         <div class="input-group">
                             <label for="jpg-folder-name">JPG文件夹名称：</label>
-                            <input 
-                                type="text" 
-                                id="jpg-folder-name" 
-                                placeholder="例如: JPG" 
+                            <input
+                                type="text"
+                                id="jpg-folder-name"
+                                placeholder="例如: JPG"
                                 value="JPG"
                             >
                         </div>
                         <div class="input-group">
                             <label for="raw-folder-name">RAW文件夹名称：</label>
-                            <input 
-                                type="text" 
-                                id="raw-folder-name" 
-                                placeholder="例如: CR3" 
+                            <input
+                                type="text"
+                                id="raw-folder-name"
+                                placeholder="例如: CR3"
                                 value="CR3"
                             >
                         </div>
@@ -201,19 +201,19 @@
                     <div id="manual-mode" class="sync-mode-content" style="display: none;">
                         <div class="input-group">
                             <label for="jpg-folder-path">JPG文件夹路径：</label>
-                            <input 
-                                type="text" 
-                                id="jpg-folder-path" 
-                                placeholder="例如: /Users/devin/Pictures/canon/100EOSR6/2026-xx-xx/JPG" 
+                            <input
+                                type="text"
+                                id="jpg-folder-path"
+                                placeholder="例如: /Users/devin/Pictures/canon/100EOSR6/2026-xx-xx/JPG"
                                 value="/Users/devin/Pictures/canon/100EOSR6/2026-xx-xx/JPG"
                             >
                         </div>
                         <div class="input-group">
                             <label for="raw-folder-path">RAW文件夹路径：</label>
-                            <input 
-                                type="text" 
-                                id="raw-folder-path" 
-                                placeholder="例如: /Users/devin/Pictures/canon/100EOSR6/2026-xx-xx/CR3" 
+                            <input
+                                type="text"
+                                id="raw-folder-path"
+                                placeholder="例如: /Users/devin/Pictures/canon/100EOSR6/2026-xx-xx/CR3"
                                 value="/Users/devin/Pictures/canon/100EOSR6/2026-xx-xx/CR3"
                             >
                         </div>

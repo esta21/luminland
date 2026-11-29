@@ -13,16 +13,16 @@ async function browseFolder() {
         if ('showDirectoryPicker' in window) {
             const dirHandle = await window.showDirectoryPicker();
             const pathInput = document.getElementById('path-input');
-            
+
             // 获取目录名称
             const dirName = dirHandle.name;
-            
+
             // 清空输入框并设置占位符提示用户输入完整路径
             pathInput.value = '';
             pathInput.placeholder = `已选择目录: ${dirName} (请在文件管理器中复制完整路径并粘贴到这里)`;
         } else {
             alert('您的浏览器不支持文件系统访问 API，请手动输入目录路径。\n\n' +
-                  '提示：您可以打开文件管理器，按住 Option 键并拖拽文件夹到文本编辑器或终端中，即可获取完整路径。');
+                '提示：您可以打开文件管理器，按住 Option 键并拖拽文件夹到文本编辑器或终端中，即可获取完整路径。');
         }
     } catch (error) {
         if (error.name !== 'AbortError') {
@@ -55,7 +55,7 @@ function showHelpDialog() {
 2. 将文件夹拖拽到终端窗口中
 3. 复制生成的路径并粘贴到输入框中
     `.trim();
-    
+
     alert(helpText);
 }
 
@@ -65,18 +65,18 @@ function showHelpDialog() {
 async function scanPhotos() {
     const pathInput = document.getElementById('path-input');
     const path = pathInput.value.trim();
-    
+
     if (!path) {
         showError('请输入照片和视频目录路径');
         return;
     }
-    
+
     hideElement('error');
     hideElement('success');
     hideElement('result-card');
     showElement('loading');
     hideElement('scan-result-card');
-    
+
     try {
         const response = await fetch(API_BASE + '/scan', {
             method: 'POST',
@@ -85,10 +85,10 @@ async function scanPhotos() {
             },
             body: JSON.stringify({ path: path })
         });
-        
+
         const data = await response.json();
         hideElement('loading');
-        
+
         if (data.success) {
             scanData = data.data;
             showElement('scan-result-card');
@@ -98,7 +98,7 @@ async function scanPhotos() {
         } else {
             showError(data.message || '扫描失败');
         }
-        
+
     } catch (error) {
         hideElement('loading');
         showError('连接服务器失败: ' + error.message);
@@ -112,34 +112,34 @@ async function scanPhotos() {
 async function organizePhotos() {
     const pathInput = document.getElementById('path-input');
     const path = pathInput.value.trim();
-    
+
     if (!path) {
         showError('请输入照片和视频目录路径');
         return;
     }
-    
+
     if (!scanData) {
         showError('请先扫描文件后再整理');
         return;
     }
-    
+
     // 确认操作
     const fileCount = scanData.totalFiles;
     const formatCount = Object.keys(scanData.formats).length;
-    
+
     let confirmMsg = `确定要整理照片和视频吗？\n\n`;
     confirmMsg += `• 文件总数：${fileCount} 个\n`;
     confirmMsg += `• 日期种类：${formatCount} 种\n\n`;
     confirmMsg += `文件将被移动到按"年月/格式"的层级文件夹中。`;
-    
+
     if (!confirm(confirmMsg)) {
         return;
     }
-    
+
     hideElement('error');
     hideElement('success');
     showElement('loading');
-    
+
     try {
         const response = await fetch(API_BASE + '/organize', {
             method: 'POST',
@@ -148,10 +148,10 @@ async function organizePhotos() {
             },
             body: JSON.stringify({ path: path })
         });
-        
+
         const data = await response.json();
         hideElement('loading');
-        
+
         if (data.success) {
             showElement('result-card');
             displayResults(data.data);
@@ -160,7 +160,7 @@ async function organizePhotos() {
         } else {
             showError(data.message || '整理失败');
         }
-        
+
     } catch (error) {
         hideElement('loading');
         showError('连接服务器失败: ' + error.message);
@@ -173,7 +173,7 @@ async function organizePhotos() {
  */
 function displayScanResults(data) {
     const resultsDiv = document.getElementById('scan-results');
-    
+
     let html = `
         <div class="result-item">
             <h3>统计信息</h3>
@@ -192,34 +192,34 @@ function displayScanResults(data) {
                 </div>
             </div>
         </div>
-        
+
         <div class="result-item">
             <h3>日期统计</h3>
             <div class="format-list">
     `;
-    
+
     const formatEntries = Object.entries(data.formats).sort((a, b) => b[1] - a[1]);
     for (const [format, count] of formatEntries) {
         html += `<div class="format-tag">${format}: ${count} 个</div>`;
     }
-    
+
     html += `
             </div>
         </div>
     `;
-    
+
     // 显示部分文件列表
     if (data.photosByFormat) {
         html += `
             <div class="result-item">
                 <h3>文件预览（按日期分组）</h3>
         `;
-        
+
         let fileCount = 0;
         for (const [format, files] of Object.entries(data.photosByFormat)) {
             if (files && files.length > 0) {
                 html += `<h4>${format} (${files.length} 个文件)</h4>`;
-                
+
                 for (let i = 0; i < Math.min(5, files.length); i++) {
                     const file = files[i];
                     html += `
@@ -230,7 +230,7 @@ function displayScanResults(data) {
                     `;
                     fileCount++;
                 }
-                
+
                 if (files.length > 5) {
                     html += `<p style="text-align: center; margin: 5px 0; color: #666;">
                         ... 还有 ${files.length - 5} 个文件
@@ -238,14 +238,14 @@ function displayScanResults(data) {
                 }
             }
         }
-        
+
         if (fileCount === 0) {
             html += `<p>未找到文件</p>`;
         }
-        
+
         html += `</div>`;
     }
-    
+
     resultsDiv.innerHTML = html;
 }
 
@@ -254,7 +254,7 @@ function displayScanResults(data) {
  */
 function displayResults(data) {
     const resultsDiv = document.getElementById('results');
-    
+
     let html = `
         <div class="result-item">
             <h3>统计信息</h3>
@@ -268,28 +268,28 @@ function displayResults(data) {
                 ${data.message}
             </p>
         </div>
-        
+
         <div class="result-item">
             <h3>日期统计</h3>
             <div class="format-list">
     `;
-    
+
     const formatEntries = Object.entries(data.formats).sort((a, b) => b[1] - a[1]);
     for (const [format, count] of formatEntries) {
         html += `<div class="format-tag">${format}: ${count} 个</div>`;
     }
-    
+
     html += `
             </div>
         </div>
     `;
-    
+
     if (data.movedFiles && data.movedFiles.length > 0) {
         html += `
             <div class="result-item">
                 <h3>已移动文件（前10个）</h3>
         `;
-        
+
         for (let i = 0; i < Math.min(10, data.movedFiles.length); i++) {
             const file = data.movedFiles[i];
             html += `
@@ -299,16 +299,16 @@ function displayResults(data) {
                 </div>
             `;
         }
-        
+
         if (data.movedFiles.length > 10) {
             html += `<p style="text-align: center; margin-top: 10px; color: #666;">
                 还有 ${data.movedFiles.length - 10} 个文件...
             </p>`;
         }
-        
+
         html += `</div>`;
     }
-    
+
     resultsDiv.innerHTML = html;
 }
 
@@ -319,7 +319,7 @@ function showSuccess(message) {
     const successDiv = document.getElementById('success');
     document.getElementById('success-message').textContent = message;
     showElement('success');
-    
+
     setTimeout(() => {
         hideElement('success');
     }, 5000);
@@ -395,53 +395,53 @@ function toggleSyncMode() {
 async function compareFolders() {
     // 获取同步模式
     const autoMode = document.querySelector('input[name="sync-mode"][value="auto"]').checked;
-    
+
     let jpgPath, rawPath;
-    
+
     if (autoMode) {
         // 自动模式
         const rootPath = document.getElementById('sync-root-path').value.trim();
         const jpgFolder = document.getElementById('jpg-folder-name').value.trim();
         const rawFolder = document.getElementById('raw-folder-name').value.trim();
-        
+
         if (!rootPath) {
             showError('请输入根目录路径');
             return;
         }
-        
+
         if (!jpgFolder) {
             showError('请输入JPG文件夹名称');
             return;
         }
-        
+
         if (!rawFolder) {
             showError('请输入RAW文件夹名称');
             return;
         }
-        
+
         jpgPath = `${rootPath}/${jpgFolder}`;
         rawPath = `${rootPath}/${rawFolder}`;
     } else {
         // 手动模式
         jpgPath = document.getElementById('jpg-folder-path').value.trim();
         rawPath = document.getElementById('raw-folder-path').value.trim();
-        
+
         if (!jpgPath) {
             showError('请输入JPG文件夹路径');
             return;
         }
-        
+
         if (!rawPath) {
             showError('请输入RAW文件夹路径');
             return;
         }
     }
-    
+
     hideElement('error');
     hideElement('success');
     hideElement('sync-result-card');
     showElement('loading');
-    
+
     try {
         const response = await fetch(API_BASE + '/sync/compare', {
             method: 'POST',
@@ -450,10 +450,10 @@ async function compareFolders() {
             },
             body: JSON.stringify({ sourcePath: jpgPath, targetPath: rawPath })
         });
-        
+
         const data = await response.json();
         hideElement('loading');
-        
+
         if (data.success) {
             // 保存完整的同步数据，包括路径信息
             syncData = {
@@ -470,7 +470,7 @@ async function compareFolders() {
         } else {
             showError(data.message || '比对失败');
         }
-        
+
     } catch (error) {
         hideElement('loading');
         showError('连接服务器失败: ' + error.message);
@@ -484,27 +484,27 @@ async function syncDelete() {
         showError('请先比对文件夹后再同步删除');
         return;
     }
-    
+
     // 确认操作
     const extraCount = syncData.extraRawFiles.length;
-    
+
     if (extraCount === 0) {
         showError('没有多余的RAW文件需要删除');
         return;
     }
-    
+
     let confirmMsg = `确定要删除RAW文件夹中多余的 ${extraCount} 个文件吗？\n\n`;
     confirmMsg += `这些文件在JPG文件夹中不存在。\n\n`;
-    confirmMsg += `删除的文件将移至回收站，可在回收站中恢复，请谨慎操作！`;
-    
+    confirmMsg += `删除为物理删除，文件将无法恢复，请谨慎操作！`;
+
     if (!confirm(confirmMsg)) {
         return;
     }
-    
+
     hideElement('error');
     hideElement('success');
     showElement('loading');
-    
+
     try {
         const response = await fetch(API_BASE + '/sync/delete', {
             method: 'POST',
@@ -513,15 +513,14 @@ async function syncDelete() {
             },
             body: JSON.stringify({ extraFiles: syncData.extraFiles })
         });
-        
+
         const data = await response.json();
         hideElement('loading');
-        
+
         if (data.success) {
             let successMsg = `成功删除 ${data.deletedCount} 个多余的RAW文件！\n`;
-            successMsg += `删除的文件已移至回收站，可在回收站中查看和恢复。\n\n`;
-            if (data.recycleBinPath) {
-                successMsg += `回收站路径: ${data.recycleBinPath}`;
+            if (data.failedFiles && data.failedFiles.length > 0) {
+                successMsg += `${data.failedFiles.length} 个文件删除失败（可能被占用或无权限）：${data.failedFiles.join(', ')}`;
             }
             showSuccess(successMsg);
             // 重新比对
@@ -529,7 +528,7 @@ async function syncDelete() {
         } else {
             showError(data.message || '删除失败');
         }
-        
+
     } catch (error) {
         hideElement('loading');
         showError('连接服务器失败: ' + error.message);
@@ -540,7 +539,7 @@ async function syncDelete() {
 // 显示同步结果
 function displaySyncResults(data) {
     const resultsDiv = document.getElementById('sync-results');
-    
+
     let html = `
         <div class="result-item">
             <h3>比对统计</h3>
@@ -560,7 +559,7 @@ function displaySyncResults(data) {
             </div>
         </div>
     `;
-    
+
     // 显示多余的RAW文件
     if (data.extraRawFiles && data.extraRawFiles.length > 0) {
         html += `
@@ -568,7 +567,7 @@ function displaySyncResults(data) {
                 <h3>RAW文件夹中多余的文件（${data.extraRawFiles.length} 个）</h3>
                 <div style="max-height: 300px; overflow-y: auto;">
         `;
-        
+
         for (const file of data.extraRawFiles) {
             html += `
                 <div class="file-item">
@@ -576,7 +575,7 @@ function displaySyncResults(data) {
                 </div>
             `;
         }
-        
+
         html += `</div></div>`;
     } else {
         html += `
@@ -588,7 +587,7 @@ function displaySyncResults(data) {
             </div>
         `;
     }
-    
+
     resultsDiv.innerHTML = html;
 }
 
@@ -596,7 +595,7 @@ function displaySyncResults(data) {
 function toggleHelp(helpId) {
     const helpElement = document.getElementById(helpId);
     const iconElement = document.getElementById(helpId + '-icon');
-    
+
     if (helpElement && iconElement) {
         if (helpElement.style.display === 'block') {
             helpElement.style.display = 'none';
@@ -609,38 +608,38 @@ function toggleHelp(helpId) {
 }
 
 // 初始化
- document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     // 工具切换事件
     document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', function() {
+        btn.addEventListener('click', function () {
             const tool = this.getAttribute('data-tool');
             switchTool(tool);
         });
     });
-    
+
     // 同步模式切换事件
     document.querySelectorAll('input[name="sync-mode"]').forEach(radio => {
         radio.addEventListener('change', toggleSyncMode);
     });
-    
+
     // 为路径输入框添加回车事件
     const pathInput = document.getElementById('path-input');
-    pathInput.addEventListener('keypress', function(e) {
+    pathInput.addEventListener('keypress', function (e) {
         if (e.key === 'Enter') {
             scanPhotos();
         }
     });
-    
+
     // 为同步根目录输入框添加回车事件
     const syncRootPath = document.getElementById('sync-root-path');
     if (syncRootPath) {
-        syncRootPath.addEventListener('keypress', function(e) {
+        syncRootPath.addEventListener('keypress', function (e) {
             if (e.key === 'Enter') {
                 compareFolders();
             }
         });
     }
-    
+
     // 默认折叠操作说明
     document.getElementById('organize-help').style.display = 'none';
     document.getElementById('organize-help-icon').textContent = '▶';
